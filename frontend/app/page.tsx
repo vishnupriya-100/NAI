@@ -4,7 +4,6 @@ import Link from "next/link";
 export default function Home() {
   return (
     <div className="min-h-screen p-8">
-
       <h1 className="text-3xl font-bold text-slate-800">
         Welcome to NiyuktiSetu AI!
       </h1>
@@ -14,7 +13,6 @@ export default function Home() {
       </p>
 
       <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-
         <div className="bg-white p-6 rounded-xl shadow">
           <h2 className="text-slate-600">Available Exams</h2>
           <p className="text-3xl font-bold text-blue-600 mt-3">
@@ -35,11 +33,9 @@ export default function Home() {
             100+
           </p>
         </div>
-
       </div>
 
       <div className="mt-10 bg-white rounded-xl p-8 shadow">
-
         <h2 className="text-2xl font-bold text-slate-800">
           Start Your Preparation
         </h2>
@@ -55,8 +51,13 @@ export default function Home() {
           Explore Study Materials
         </Link>
 
+        <Link
+          href="/login"
+          className="inline-block mt-5 ml-4 bg-slate-800 text-white px-6 py-3 rounded-lg hover:bg-slate-700"
+        >
+          Login / Register
+        </Link>
       </div>
-
     </div>
   );
 }

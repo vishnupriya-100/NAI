@@ -26,10 +26,8 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <div className="flex min-h-screen bg-slate-100">
-
           {/* Sidebar */}
           <aside className="w-64 shrink-0 bg-slate-900 p-6 text-white">
-
             <h1 className="text-2xl font-bold">
               NiyuktiSetu AI
             </h1>
@@ -39,7 +37,6 @@ export default function RootLayout({
             </p>
 
             <nav className="space-y-3">
-
               {menu.map((item) => (
                 <Link
                   key={item.name}
@@ -49,7 +46,6 @@ export default function RootLayout({
                   {item.name}
                 </Link>
               ))}
-
             </nav>
           </aside>
 
@@ -57,7 +53,6 @@ export default function RootLayout({
           <main className="min-w-0 flex-1">
             {children}
           </main>
-
         </div>
       </body>
     </html>
