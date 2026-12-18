@@ -3,10 +3,13 @@
 .env
 .env.*
 !.env.example
+/backend/.env
 
 # Python virtual environments
-venv/
-.venv/
+/venv/
+/.venv/
+/backend/venv/
+/backend/.venv/
 
 # Python cache files
 __pycache__/
