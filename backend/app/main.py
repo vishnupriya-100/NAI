@@ -2,21 +2,23 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+# Database
 from app.database import engine, Base
+
+# Models
 from app.models.user import User
+
+# Module routers
 from app.auth.router import router as auth_router
 from app.jobs.routes import router as jobs_router
+from app.documents.routes import router as documents_router
 
 
-# ==========================================
 # Create database tables
-# ==========================================
 Base.metadata.create_all(bind=engine)
 
 
-# ==========================================
 # Initialize FastAPI application
-# ==========================================
 app = FastAPI(
     title="NiyuktiSetu AI API",
     description=(
@@ -27,9 +29,7 @@ app = FastAPI(
 )
 
 
-# ==========================================
 # Configure CORS
-# ==========================================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -42,17 +42,11 @@ app.add_middleware(
 )
 
 
-# ==========================================
 # Register Authentication Router (Member 1)
-# ==========================================
-app.include_router(
-    auth_router
-)
+app.include_router(auth_router)
 
 
-# ==========================================
 # Register Jobs and AI Router (Member 2)
-# ==========================================
 app.include_router(
     jobs_router,
     prefix="/jobs",
@@ -60,9 +54,12 @@ app.include_router(
 )
 
 
-# ==========================================
+# Register Documents Router (Member 3)
+# Its own router already has the /documents prefix.
+app.include_router(documents_router)
+
+
 # Home Endpoint
-# ==========================================
 @app.get("/")
 def home():
     return {
@@ -72,9 +69,7 @@ def home():
     }
 
 
-# ==========================================
 # Health Check Endpoint
-# ==========================================
 @app.get("/health")
 def health():
     return {
@@ -83,9 +78,7 @@ def health():
     }
 
 
-# ==========================================
 # API Information
-# ==========================================
 @app.get("/api-info")
 def api_info():
     return {
@@ -97,7 +90,8 @@ def api_info():
             "PDF Notification Extraction",
             "AI Notification Analysis",
             "Job Eligibility Checking",
-            "Personalized Job Recommendations"
+            "Personalized Job Recommendations",
+            "Document Management"
         ],
         "documentation": "/docs"
     }

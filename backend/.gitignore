@@ -1,9 +1,10 @@
-@"
+
 .env
 *.db
 __pycache__/
-*.pyc
+*.py[cod]
 venv/
 .next/
 node_modules/
-"@ | Set-Content backend\.gitignore
+private_uploads/
+metadata.json
