@@ -1,69 +1,213 @@
-import Image from "next/image";
 
-export default function Home() {
+"use client";
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="min-h-screen bg-slate-100 text-slate-900">
+
+      {/* Navigation Bar */}
+      <nav className="bg-white shadow-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+          <h1 className="text-2xl font-bold text-blue-800">
+            NiyuktiSetu AI
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+          <div className="flex flex-wrap gap-5 font-semibold">
+            <a href="/" className="text-blue-700">Home</a>
+            <a href="/documents" className="hover:text-blue-700">Document Vault</a>
+            <a href="/applications" className="hover:text-blue-700">Applications</a>
+            <a href="/tracking" className="hover:text-blue-700">Tracking</a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+      </nav>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-blue-950 to-blue-600 px-6 py-24 text-center text-white">
+        <h2 className="text-4xl font-bold md:text-5xl">
+          Your Government Job Journey Starts Here
+        </h2>
+
+        <p className="mx-auto mt-6 max-w-3xl text-lg text-blue-100">
+          NiyuktiSetu AI helps government job aspirants manage
+          recruitment documents, prepare application drafts and
+          track their application progress through one platform.
+        </p>
+
+        <a
+          href="/applications"
+          className="mt-8 inline-block rounded-lg bg-white px-8 py-3 font-bold text-blue-800 hover:bg-blue-100"
+        >
+          Get Started
+        </a>
+      </section>
+
+      {/* Services Section */}
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <h2 className="text-center text-3xl font-bold">
+          Our Services
+        </h2>
+
+        <p className="mt-3 text-center text-slate-600">
+          Manage your government recruitment journey in one place.
+        </p>
+
+        <div className="mt-10 grid gap-8 md:grid-cols-3">
+
+          {/* Document Vault */}
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/documents"
+            className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+            <div className="mb-5 text-5xl">📁</div>
+
+            <h3 className="text-xl font-bold text-blue-800">
+              Secure Document Vault
+            </h3>
+
+            <p className="mt-4 text-slate-600">
+              Upload, organize, replace and delete important
+              documents such as marksheets, certificates,
+              photographs and signatures.
+            </p>
+
+            <p className="mt-6 font-bold text-blue-700">
+              Open Document Vault →
+            </p>
           </a>
+
+          {/* Application Assistance */}
           <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/applications"
+            className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
           >
-            Documentation
+            <div className="mb-5 text-5xl">📝</div>
+
+            <h3 className="text-xl font-bold text-blue-800">
+              Application Assistance
+            </h3>
+
+            <p className="mt-4 text-slate-600">
+              Prepare and save government recruitment
+              application drafts using your candidate details.
+            </p>
+
+            <p className="mt-6 font-bold text-blue-700">
+              Prepare Application →
+            </p>
+          </a>
+
+          {/* Application Tracking */}
+          <a
+            href="/tracking"
+            className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="mb-5 text-5xl">📊</div>
+
+            <h3 className="text-xl font-bold text-blue-800">
+              Application Tracking
+            </h3>
+
+            <p className="mt-4 text-slate-600">
+              View saved applications, maintain reference
+              numbers, add notes and update application status.
+            </p>
+
+            <p className="mt-6 font-bold text-blue-700">
+              Track Application →
+            </p>
+          </a>
+
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="bg-white px-6 py-16">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-center text-3xl font-bold">
+            How NiyuktiSetu AI Works
+          </h2>
+
+          <div className="mt-12 grid gap-10 text-center md:grid-cols-3">
+
+            <div>
+              <div className="text-5xl">📂</div>
+              <h3 className="mt-4 text-xl font-bold">
+                Step 1: Upload Documents
+              </h3>
+              <p className="mt-3 text-slate-600">
+                Keep your important recruitment documents organized.
+              </p>
+            </div>
+
+            <div>
+              <div className="text-5xl">📋</div>
+              <h3 className="mt-4 text-xl font-bold">
+                Step 2: Prepare Application
+              </h3>
+              <p className="mt-3 text-slate-600">
+                Enter and review your government job application details.
+              </p>
+            </div>
+
+            <div>
+              <div className="text-5xl">📈</div>
+              <h3 className="mt-4 text-xl font-bold">
+                Step 3: Track Progress
+              </h3>
+              <p className="mt-3 text-slate-600">
+                Maintain your application records and track updates.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* Call to Action */}
+      <section className="bg-blue-900 px-6 py-16 text-center text-white">
+        <h2 className="text-3xl font-bold">
+          Start Your Government Job Journey Today
+        </h2>
+
+        <p className="mt-4 text-blue-100">
+          Organize your documents and manage your application drafts.
+        </p>
+
+        <a
+          href="/documents"
+          className="mt-7 inline-block rounded-lg bg-white px-8 py-3 font-bold text-blue-900 hover:bg-blue-100"
+        >
+          Explore Document Vault
+        </a>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-950 px-6 py-8 text-center text-white">
+        <h2 className="text-xl font-bold">
+          NiyuktiSetu AI
+        </h2>
+
+        <p className="mt-3 text-slate-300">
+          Empowering Aspirants. Simplifying Government Recruitment.
+        </p>
+
+        <div className="mt-5 flex justify-center gap-6 text-sm">
+          <a href="/documents" className="hover:text-blue-300">
+            Documents
+          </a>
+          <a href="/applications" className="hover:text-blue-300">
+            Applications
+          </a>
+          <a href="/tracking" className="hover:text-blue-300">
+            Tracking
           </a>
         </div>
-      </main>
-    </div>
+
+        <p className="mt-6 text-sm text-slate-400">
+          © 2026 NiyuktiSetu AI. All rights reserved.
+        </p>
+      </footer>
+
+    </main>
   );
 }
