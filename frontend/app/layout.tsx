@@ -13,6 +13,7 @@ const menu = [
   { name: "Government Exams", path: "/exams" },
   { name: "Study Materials", path: "/study-materials" },
   { name: "Mock Tests", path: "/mock-tests" },
+  { name: "MCQ Management", path: "/mcq-management" },
   { name: "Performance Analysis", path: "/performance" },
   { name: "Notifications", path: "/notifications" },
 ];
@@ -26,8 +27,10 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <div className="flex min-h-screen bg-slate-100">
+
           {/* Sidebar */}
           <aside className="w-64 shrink-0 bg-slate-900 p-6 text-white">
+
             <h1 className="text-2xl font-bold">
               NiyuktiSetu AI
             </h1>
@@ -47,12 +50,14 @@ export default function RootLayout({
                 </Link>
               ))}
             </nav>
+
           </aside>
 
-          {/* Page Content */}
+          {/* Main Content */}
           <main className="min-w-0 flex-1">
             {children}
           </main>
+
         </div>
       </body>
     </html>
