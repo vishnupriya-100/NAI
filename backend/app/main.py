@@ -2,39 +2,96 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+# Database
+from app.database import engine, Base
+
+# Models
+from app.models.user import User
+
+# Module routers
+from app.auth.router import router as auth_router
+from app.jobs.routes import router as jobs_router
 from app.documents.routes import router as documents_router
 
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+
+# Initialize FastAPI application
 app = FastAPI(
     title="NiyuktiSetu AI API",
-    description="Backend API for NiyuktiSetu AI Document Vault",
+    description=(
+        "AI-powered Government Recruitment "
+        "Notification, Eligibility and Job Recommendation Platform"
+    ),
     version="1.0.0"
 )
 
+
+# Configure CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "http://localhost:3001"
+        "http://127.0.0.1:3000"
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# Register Authentication Router (Member 1)
+app.include_router(auth_router)
+
+
+# Register Jobs and AI Router (Member 2)
+app.include_router(
+    jobs_router,
+    prefix="/jobs",
+    tags=["Government Jobs and AI"]
+)
+
+
+# Register Documents Router (Member 3)
+# Its own router already has the /documents prefix.
 app.include_router(documents_router)
 
 
+# Home Endpoint
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to NiyuktiSetu AI Backend!",
-        "status": "Running"
+        "message": "Welcome to NiyuktiSetu AI",
+        "status": "running",
+        "platform": "AI-powered Government Recruitment Assistant"
     }
 
 
+# Health Check Endpoint
 @app.get("/health")
-def health_check():
+def health():
     return {
         "status": "healthy",
-        "service": "NiyuktiSetu AI API"
+        "database": "connected"
+    }
+
+
+# API Information
+@app.get("/api-info")
+def api_info():
+    return {
+        "application": "NiyuktiSetu AI",
+        "version": "1.0.0",
+        "modules": [
+            "Authentication and User Profile",
+            "Government Job Notifications",
+            "PDF Notification Extraction",
+            "AI Notification Analysis",
+            "Job Eligibility Checking",
+            "Personalized Job Recommendations",
+            "Document Management"
+        ],
+        "documentation": "/docs"
     }

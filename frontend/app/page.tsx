@@ -1,8 +1,18 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import JobTools from "./job-tools";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+interface Profile {
+  id: number;
+  full_name: string;
+  email: string;
+  mobile?: string | null;
+}
 
 interface Job {
   id: number;
@@ -15,16 +25,32 @@ interface Job {
   official_url?: string | null;
 }
 
-const API_URL = "http://127.0.0.1:8000";
+export default function Home() {
+  // Authentication
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [token, setToken] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-export default function HomePage() {
+  // Candidate profile
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileName, setProfileName] = useState("");
+  const [profileMobile, setProfileMobile] = useState("");
+
+  // Government jobs
   const [jobs, setJobs] = useState<Job[]>([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [jobsLoading, setJobsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function fetchJobs(searchTerm = "") {
-    setLoading(true);
+  // Fetch jobs
+  const fetchJobs = useCallback(async (searchTerm = "") => {
+    setJobsLoading(true);
     setError("");
 
     try {
@@ -50,22 +76,149 @@ export default function HomePage() {
       );
       setJobs([]);
     } finally {
-      setLoading(false);
+      setJobsLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     fetchJobs();
-  }, []);
+  }, [fetchJobs]);
 
-  function handleSearch(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // Load candidate profile
+  async function fetchProfile(authToken: string) {
+    try {
+      const response = await fetch(`${API_URL}/auth/profile`, {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Unable to fetch profile");
+      }
+
+      setProfile(data);
+      setProfileName(data.full_name || "");
+      setProfileMobile(data.mobile || "");
+      setMessage("Login successful! Profile loaded.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Profile error"
+      );
+    }
+  }
+
+  // Login and registration
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setAuthLoading(true);
+    setMessage("");
+
+    const endpoint =
+      mode === "login" ? "/auth/login" : "/auth/register";
+
+    const body =
+      mode === "login"
+        ? { email, password }
+        : {
+            full_name: fullName,
+            email,
+            mobile: mobile || null,
+            password,
+          };
+
+    try {
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data.detail === "string"
+            ? data.detail
+            : "Request failed"
+        );
+      }
+
+      if (mode === "login") {
+        setToken(data.access_token);
+        setAuthOpen(false);
+        await fetchProfile(data.access_token);
+      } else {
+        setMessage("Registration successful! Please log in.");
+        setMode("login");
+        setPassword("");
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong"
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  // Update candidate profile
+  async function updateProfile() {
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/auth/profile`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          full_name: profileName,
+          mobile: profileMobile || null,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Profile update failed");
+      }
+
+      setProfile(data);
+      setMessage("Profile updated successfully!");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Update error"
+      );
+    }
+  }
+
+  // Logout
+  function logout() {
+    setToken("");
+    setProfile(null);
+    setEmail("");
+    setPassword("");
+    setMessage("Logged out successfully.");
+    setAuthOpen(false);
+    setMode("login");
+  }
+
+  // Job search
+  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     fetchJobs(search);
   }
 
   return (
     <main className="min-h-screen bg-slate-100 text-slate-900">
-
       {/* Navigation Bar */}
       <nav className="bg-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
@@ -86,41 +239,210 @@ export default function HomePage() {
             <a href="/tracking" className="hover:text-blue-700">Tracking</a>
             <a href="#ai-tools" className="hover:text-blue-700">AI Tools</a>
           </div>
+
+          <button
+            onClick={() => setAuthOpen(!authOpen)}
+            className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            {token ? "Logged In" : "Login / Register"}
+          </button>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-950 to-blue-600 px-6 py-24 text-center text-white">
+      <section className="bg-gradient-to-r from-blue-950 to-blue-600 px-6 py-20 text-center text-white">
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-200">
           Welcome to NiyuktiSetu AI
         </p>
 
-        <h2 className="mx-auto max-w-4xl text-4xl font-bold md:text-5xl">
-          Your Government Job Journey Starts Here
+        <h2 className="text-4xl font-bold md:text-5xl">
+          Your Government Career Starts Here
         </h2>
 
-        <p className="mx-auto mt-6 max-w-3xl text-lg text-blue-100">
-          Discover government opportunities, explore recruitment
-          notifications, manage documents, prepare application drafts
-          and track your application progress through one platform.
+        <p className="mx-auto mt-5 max-w-2xl text-blue-100">
+          Discover government opportunities, analyze your eligibility,
+          organize documents and manage your recruitment journey.
         </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <a
-            href="#jobs"
-            className="rounded-lg bg-white px-8 py-3 font-bold text-blue-800 hover:bg-blue-100"
-          >
-            Explore Government Jobs
-          </a>
+        <a
+          href="/applications"
+          className="mt-8 inline-block rounded-lg border border-white px-8 py-3 font-bold text-white hover:bg-white/10"
+        >
+          Prepare Application
+        </a>
 
-          <a
-            href="/applications"
-            className="rounded-lg border border-white px-8 py-3 font-bold text-white hover:bg-white/10"
-          >
-            Prepare Application
-          </a>
-        </div>
+        {/* Authentication Form */}
+        {!token && authOpen && (
+          <section className="mx-auto mt-10 max-w-md rounded-2xl border bg-white p-8 text-left text-slate-900 shadow-lg">
+            <h2 className="mb-2 text-center text-2xl font-bold text-blue-800">
+              {mode === "login" ? "Welcome Back" : "Create Account"}
+            </h2>
+
+            <p className="mb-6 text-center text-sm text-slate-500">
+              Access your NiyuktiSetu AI account.
+            </p>
+
+            <div className="mb-6 flex gap-3">
+              <button
+                onClick={() => {
+                  setMode("login");
+                  setMessage("");
+                }}
+                className={`flex-1 rounded-lg p-3 font-semibold ${
+                  mode === "login"
+                    ? "bg-blue-700 text-white"
+                    : "bg-gray-100 text-gray-700"
+                }`}
+              >
+                Login
+              </button>
+
+              <button
+                onClick={() => {
+                  setMode("register");
+                  setMessage("");
+                }}
+                className={`flex-1 rounded-lg p-3 font-semibold ${
+                  mode === "register"
+                    ? "bg-blue-700 text-white"
+                    : "bg-gray-100 text-gray-700"
+                }`}
+              >
+                Register
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === "register" && (
+                <>
+                  <input
+                    required
+                    placeholder="Full Name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full rounded-lg border p-3 text-gray-900"
+                  />
+
+                  <input
+                    placeholder="Mobile Number"
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    className="w-full rounded-lg border p-3 text-gray-900"
+                  />
+                </>
+              )}
+
+              <input
+                required
+                type="email"
+                placeholder="Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-lg border p-3 text-gray-900"
+              />
+
+              <input
+                required
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border p-3 text-gray-900"
+              />
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              >
+                {authLoading
+                  ? "Please wait..."
+                  : mode === "login"
+                    ? "Login"
+                    : "Create Account"}
+              </button>
+            </form>
+
+            <button
+              onClick={() => setAuthOpen(false)}
+              className="mt-4 w-full text-sm text-slate-500 hover:text-blue-700"
+            >
+              Close
+            </button>
+          </section>
+        )}
       </section>
+
+      {/* Candidate Profile */}
+      {token && (
+        <section className="mx-auto mt-8 max-w-7xl px-6">
+          <div className="rounded-xl border bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-blue-800">
+                  Candidate Profile
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Manage your account information.
+                </p>
+              </div>
+
+              <button
+                onClick={logout}
+                className="rounded-lg bg-red-600 px-5 py-2 text-white hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </div>
+
+            {profile && (
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-sm font-medium">
+                    Full Name
+                  </label>
+                  <input
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full rounded-lg border p-3"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium">
+                    Email Address
+                  </label>
+                  <input
+                    value={profile.email}
+                    readOnly
+                    className="w-full rounded-lg border bg-slate-100 p-3"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium">
+                    Mobile Number
+                  </label>
+                  <input
+                    value={profileMobile}
+                    onChange={(e) => setProfileMobile(e.target.value)}
+                    className="w-full rounded-lg border p-3"
+                  />
+                </div>
+
+                <div className="flex items-end">
+                  <button
+                    onClick={updateProfile}
+                    className="rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
+                  >
+                    Update Profile
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Dashboard Statistics */}
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-6 py-10 sm:grid-cols-3">
@@ -188,7 +510,7 @@ export default function HomePage() {
           </button>
         </form>
 
-        {loading && (
+        {jobsLoading && (
           <p className="py-10 text-center text-slate-500">
             Loading government jobs...
           </p>
@@ -206,13 +528,13 @@ export default function HomePage() {
           </div>
         )}
 
-        {!loading && !error && jobs.length === 0 && (
+        {!jobsLoading && !error && jobs.length === 0 && (
           <div className="rounded-xl border bg-white p-10 text-center text-slate-500">
             No matching jobs found.
           </div>
         )}
 
-        {!loading && !error && jobs.length > 0 && (
+        {!jobsLoading && !error && jobs.length > 0 && (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {jobs.map((job) => (
               <article
@@ -274,8 +596,6 @@ export default function HomePage() {
         </p>
 
         <div className="mt-10 grid gap-8 md:grid-cols-3">
-
-          {/* Document Vault */}
           <a
             href="/documents"
             className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
@@ -294,7 +614,6 @@ export default function HomePage() {
             </p>
           </a>
 
-          {/* Application Assistance */}
           <a
             href="/applications"
             className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
@@ -312,7 +631,6 @@ export default function HomePage() {
             </p>
           </a>
 
-          {/* Application Tracking */}
           <a
             href="/tracking"
             className="rounded-xl bg-white p-8 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
@@ -329,7 +647,6 @@ export default function HomePage() {
               Track Application →
             </p>
           </a>
-
         </div>
       </section>
 
@@ -419,6 +736,18 @@ export default function HomePage() {
         </p>
       </footer>
 
+      {/* Notification Message */}
+      {message && (
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm rounded-lg border bg-white p-4 text-sm text-blue-800 shadow-lg">
+          {message}
+          <button
+            onClick={() => setMessage("")}
+            className="ml-3 font-bold"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </main>
   );
 }

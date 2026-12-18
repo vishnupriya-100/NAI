@@ -1,5 +1,10 @@
-venv/
+
+.env
+*.db
 __pycache__/
 *.py[cod]
+venv/
+.next/
+node_modules/
 private_uploads/
 metadata.json
