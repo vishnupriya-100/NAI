@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import JobTools from "./job-tools";
 
 interface Job {
   id: number;
@@ -98,7 +99,10 @@ export default function Home() {
       <main className="mx-auto max-w-7xl px-6 py-10">
 
         {/* Welcome section */}
-        <section id="dashboard" className="mb-9 rounded-2xl bg-gradient-to-r from-blue-900 to-blue-600 p-8 text-white">
+        <section
+          id="dashboard"
+          className="mb-9 rounded-2xl bg-gradient-to-r from-blue-900 to-blue-600 p-8 text-white"
+        >
           <p className="mb-2 text-sm text-blue-100">
             Welcome to NiyuktiSetu AI
           </p>
@@ -124,28 +128,34 @@ export default function Home() {
         {/* Statistics */}
         <section className="mb-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div className="rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Available Job Records</p>
+            <p className="text-sm text-slate-500">
+              Available Job Records
+            </p>
             <h3 className="mt-2 text-3xl font-bold text-blue-800">
               {jobs.length}
             </h3>
           </div>
 
           <div className="rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">AI-Powered Analysis</p>
+            <p className="text-sm text-slate-500">
+              AI-Powered Analysis
+            </p>
             <h3 className="mt-2 text-xl font-bold text-emerald-700">
               Available
             </h3>
           </div>
 
           <div className="rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Eligibility Checking</p>
+            <p className="text-sm text-slate-500">
+              Eligibility Checking
+            </p>
             <h3 className="mt-2 text-xl font-bold text-emerald-700">
               Available
             </h3>
           </div>
         </section>
 
-        {/* Job listings */}
+        {/* Government job listings */}
         <section id="jobs" className="mb-12">
           <div className="mb-6">
             <h2 className="text-2xl font-bold">
@@ -267,43 +277,9 @@ export default function Home() {
           )}
         </section>
 
-        {/* AI tools */}
+        {/* Integrated AI tools */}
         <section id="ai-tools" className="mb-10">
-          <h2 className="mb-5 text-2xl font-bold">
-            AI-Powered Career Assistance
-          </h2>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            <div className="rounded-xl border bg-white p-6">
-              <h3 className="mb-2 font-bold text-blue-800">
-                AI Notification Analyzer
-              </h3>
-              <p className="text-sm leading-6 text-slate-600">
-                Extract important recruitment details from government
-                notification PDFs using AI.
-              </p>
-            </div>
-
-            <div className="rounded-xl border bg-white p-6">
-              <h3 className="mb-2 font-bold text-blue-800">
-                Eligibility Checker
-              </h3>
-              <p className="text-sm leading-6 text-slate-600">
-                Check educational qualifications and age requirements
-                against recruitment criteria.
-              </p>
-            </div>
-
-            <div className="rounded-xl border bg-white p-6">
-              <h3 className="mb-2 font-bold text-blue-800">
-                Personalized Recommendations
-              </h3>
-              <p className="text-sm leading-6 text-slate-600">
-                Discover government job opportunities based on your
-                candidate profile.
-              </p>
-            </div>
-          </div>
+          <JobTools />
         </section>
 
       </main>
