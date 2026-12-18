@@ -1,13 +1,11 @@
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
-/backend/.env
 
 # Python virtual environments
-/venv/
-/.venv/
+venv/
+.venv/
 /backend/venv/
 /backend/.venv/
 
